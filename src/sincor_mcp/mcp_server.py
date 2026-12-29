@@ -1,4 +1,4 @@
-"""SINCOR MCP server (stdio transport, MCP spec via the official SDK).
+"""SINCOR MCP server (official MCP Python SDK / FastMCP).
 
 Tools (all read-only, all honest about their limits):
 
@@ -7,13 +7,29 @@ Tools (all read-only, all honest about their limits):
 - ``erc8004_reputation``       ERC-8004 reputation lookup (interface level)
 - ``erc8004_validation_lookup`` ERC-8004 validation/attestation lookup
 
-Run: ``sincor-mcp-server`` or ``python -m sincor_mcp``.
+Run: ``sincor-mcp-server`` or ``python -m sincor_mcp`` (stdio, the
+default). For the hosted Streamable HTTP transport used by directory
+listings: ``SINCOR_MCP_TRANSPORT=streamable-http`` or
+``sincor-mcp-http`` — see ``server_http.py`` and ``docs/hosting.md``.
 """
 from __future__ import annotations
 
+import os
+import sys
+
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from . import capabilities
+
+# All four tools are read-only lookups against public/external state:
+# they never write, never submit, and repeat calls are safe.
+READ_ONLY = ToolAnnotations(
+    readOnlyHint=True,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=True,
+)
 
 mcp = FastMCP(
     "sincor-mcp-server",
@@ -26,7 +42,7 @@ mcp = FastMCP(
 )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_eth_usd_price() -> dict:
     """Latest Base ETH/USD price from SINCOR's monitor feed.
 
@@ -36,7 +52,7 @@ def get_eth_usd_price() -> dict:
     return capabilities.get_eth_usd_price()
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def solver_quote(token_in: str, token_out: str, amount_in_atomic: str,
                  deadline_seconds: int = 120,
                  slippage_bps: int = 50) -> dict:
@@ -53,7 +69,7 @@ def solver_quote(token_in: str, token_out: str, amount_in_atomic: str,
         deadline_seconds=deadline_seconds, slippage_bps=slippage_bps)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def erc8004_reputation(agent_address: str) -> dict:
     """ERC-8004 reputation lookup for an agent address.
 
@@ -64,7 +80,7 @@ def erc8004_reputation(agent_address: str) -> dict:
     return capabilities.erc8004_reputation(agent_address)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def erc8004_validation_lookup(task_id: str, sigil_commitment: str) -> dict:
     """ERC-8004 validation lookup: has the (taskId, SIGIL commitment)
     attestation been recorded on the oracle? Both inputs are bytes32
@@ -72,7 +88,27 @@ def erc8004_validation_lookup(task_id: str, sigil_commitment: str) -> dict:
     return capabilities.erc8004_validation_lookup(task_id, sigil_commitment)
 
 
+def _selected_transport() -> str:
+    """stdio unless SINCOR_MCP_TRANSPORT or --transport says otherwise."""
+    transport = os.environ.get("SINCOR_MCP_TRANSPORT", "stdio")
+    argv = sys.argv[1:]
+    if "--transport" in argv:
+        idx = argv.index("--transport")
+        if idx + 1 < len(argv):
+            transport = argv[idx + 1]
+    return transport.strip().lower()
+
+
 def main() -> None:
+    transport = _selected_transport()
+    if transport in ("streamable-http", "http"):
+        from .server_http import main as http_main
+        http_main()
+        return
+    if transport != "stdio":
+        raise SystemExit(
+            f"unknown SINCOR_MCP_TRANSPORT {transport!r}: "
+            f"use 'stdio' (default) or 'streamable-http'")
     mcp.run(transport="stdio")
 
 

@@ -97,6 +97,20 @@ dead text: do not build that surface without satisfying the rule first.
   Streamable HTTP, serves no browser client, and binds localhost by
   default. Verified: no `Access-Control` handling and no MCP HTTP
   transport exist in `src/` (2026-11-12).
+- **Amendment (2026-11-13):** the Streamable HTTP surface now exists
+  (`src/sincor_mcp/server_http.py`, branch
+  `xioix/streamable-http-transport`) and satisfies this rule as
+  written: allowlisted origins get 204 preflights with
+  `Access-Control-Allow-*`; responses carry
+  `Access-Control-Allow-Origin` and expose `mcp-session-id` /
+  `mcp-protocol-version` / `last-event-id`; any other origin is
+  refused 403 by the SDK's transport-security middleware
+  (DNS-rebinding protection, explicit allowed hosts + origins in
+  `config.py`). Pinned by `tests/test_http_transport.py`
+  (`test_dc4_preflight_allowed_origin_204`,
+  `test_dc4_cross_origin_post_allowed`,
+  `test_dc4_other_origin_refused_403`). The gateway paragraph above
+  is unchanged — it is still not an MCP surface.
 
 ## DC-5 — Never install/resolve MCP servers or skills from memory; pin everything (DEVWATCH-441)
 

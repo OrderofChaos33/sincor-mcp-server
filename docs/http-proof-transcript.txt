@@ -1,0 +1,95 @@
+=== Streamable HTTP local proof — 2026-11-13T15:14:29Z ===
+
+##### RUN A: standalone #####
+mode=standalone HOME=/tmp/sincor-http-proof-home-93b1qviw (empty: no sibling checkouts) cwd=/tmp/sincor-http-proof-home-93b1qviw
+initialize OK — server: sincor-mcp-server 1.30.0; session: 68815071ccb141bf9ea42a2494745af6
+tools/list OK — ['get_eth_usd_price', 'solver_quote', 'erc8004_reputation', 'erc8004_validation_lookup']
+call get_eth_usd_price ERROR (tool) — Error executing tool get_eth_usd_price: price_monitors package not importable from /tmp/sincor-http-proof-home-93b1qviw/workspace/price-monitors: No module named 'price_monitors'
+call solver_quote ERROR (tool) — Error executing tool solver_quote: solver package not importable from /tmp/sincor-http-proof-home-93b1qviw/workspace/sincor2-solver-wt/src: No module named 'sincor2'
+call erc8004_reputation OK — {
+  "agent": "0x1111111111111111111111111111111111111111",
+  "score": 10,
+  "successes": 2,
+  "failures": 1,
+  "total": 3,
+  "attestation_count": 3,
+  "oracle": {
+    "contract": "SincorValidationReputationOracle",
+    "backend": "local-reference",
+    "instance": "0xF2E246BB76DF876Cef8b38ae84130F4F
+call erc8004_validation_lookup OK — {
+  "task_id": "0xaefcf33cb434f609323416f00ddf01d4716efa84cefbaabda56cbbcc87231edd",
+  "sigil_commitment": "0x46b0eb9b566cb62d62953ce59fb904e21827f051cfd5ff3250e71f64ed827d25",
+  "attestation_key": "0x2af26c45c55c6b787645ea550406abb5eadffb52bbd3cb498fc90977f42fbb92",
+  "seen": true,
+  "oracle": {
+  
+--- server log (tail) ---
+StreamableHTTP session manager shutting down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [28695]
+  [PASS] erc8004_reputation: success=True (expected True) — bundled artifact -> local-reference oracle works anywhere
+  [PASS] erc8004_validation_lookup: success=True (expected True) — demo attestation lookup works anywhere
+  [PASS] demo attestation seen=True
+  [PASS] get_eth_usd_price: success=False (expected False) — fail-closed: backend not present on a clean host
+  [PASS] get_eth_usd_price error is a clear unavailability message
+  [PASS] solver_quote: success=False (expected False) — fail-closed: backend not present on a clean host
+  [PASS] solver_quote error is a clear unavailability message
+PROOF standalone: PASSED
+
+##### RUN B: colocated #####
+mode=colocated (sibling checkouts present, solver snapshot=fixture)
+initialize OK — server: sincor-mcp-server 1.30.0; session: 20cf80ac435747ff82ad9471cbaec7c0
+tools/list OK — ['get_eth_usd_price', 'solver_quote', 'erc8004_reputation', 'erc8004_validation_lookup']
+call get_eth_usd_price OK — {
+  "key": "base:eth_usd",
+  "value": 1938.99,
+  "source": "chainlink_base",
+  "kind": "price",
+  "ts": 1794582840.977995,
+  "age_seconds": 40.932,
+  "per_source": {
+    "base_rpc_fallback": {
+      "value": 1938.5055712205246,
+      "age_seconds": 41.865,
+      "ts": 1794582840.051385
+    },
+    "b
+call solver_quote OK — {
+  "quote_id": "d5412fec44c44209840c586160fbadbe",
+  "solver": "sincor-paper-solver/0.1",
+  "mode": "PAPER",
+  "signed": false,
+  "signature": null,
+  "intent": {
+    "token_in": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "token_out": "0x4200000000000000000000000000000000000006",
+    "amount
+call erc8004_reputation OK — {
+  "agent": "0x1111111111111111111111111111111111111111",
+  "score": 10,
+  "successes": 2,
+  "failures": 1,
+  "total": 3,
+  "attestation_count": 3,
+  "oracle": {
+    "contract": "SincorValidationReputationOracle",
+    "backend": "local-reference",
+    "instance": "0xF2E246BB76DF876Cef8b38ae84130F4F
+call erc8004_validation_lookup OK — {
+  "task_id": "0xaefcf33cb434f609323416f00ddf01d4716efa84cefbaabda56cbbcc87231edd",
+  "sigil_commitment": "0x46b0eb9b566cb62d62953ce59fb904e21827f051cfd5ff3250e71f64ed827d25",
+  "attestation_key": "0x2af26c45c55c6b787645ea550406abb5eadffb52bbd3cb498fc90977f42fbb92",
+  "seen": true,
+  "oracle": {
+  
+--- server log (tail) ---
+StreamableHTTP session manager shutting down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [28735]
+  [PASS] get_eth_usd_price: success=True (expected True) — co-located backend present
+  [PASS] solver_quote: success=True (expected True) — co-located backend present
+  [PASS] erc8004_reputation: success=True (expected True) — co-located backend present
+  [PASS] erc8004_validation_lookup: success=True (expected True) — co-located backend present
+  [PASS] solver quote is the labelled UNSIGNED fixture quote
+PROOF colocated: PASSED

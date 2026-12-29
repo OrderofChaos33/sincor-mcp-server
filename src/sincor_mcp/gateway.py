@@ -139,6 +139,12 @@ class _Handler(BaseHTTPRequestHandler):
     ledger: FreeTierLedger = None  # set by make_server
 
     # -- plumbing ------------------------------------------------------
+    def setup(self):
+        super().setup()
+        # Bound every socket read: a stalled or slow-drip body must not
+        # hold a handler thread open indefinitely.
+        self.connection.settimeout(config.GATEWAY_REQUEST_TIMEOUT_S)
+
     def log_message(self, *args):  # keep stdout clean
         pass
 
@@ -200,6 +206,22 @@ class _Handler(BaseHTTPRequestHandler):
         if method == "POST":
             try:
                 length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                return self._send(400, {"ok": False,
+                                        "error": "bad_request",
+                                        "detail": "invalid Content-Length"})
+            if length < 0:
+                return self._send(400, {"ok": False,
+                                        "error": "bad_request",
+                                        "detail": "invalid Content-Length"})
+            if length > config.GATEWAY_MAX_BODY_BYTES:
+                # Refuse before reading a byte (CVE-2026-160880 pattern:
+                # unbounded body read is the exhaustion vector).
+                return self._send(413, {"ok": False,
+                                        "error": "payload_too_large",
+                                        "detail": f"body exceeds "
+                                                  f"{config.GATEWAY_MAX_BODY_BYTES} bytes"})
+            try:
                 raw_kwargs = json.loads(self.rfile.read(length) or b"{}")
                 if not isinstance(raw_kwargs, dict):
                     raise ValueError("body must be a JSON object")

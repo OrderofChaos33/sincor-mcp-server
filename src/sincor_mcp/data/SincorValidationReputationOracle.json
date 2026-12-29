@@ -1,0 +1,405 @@
+{
+ "abi": [
+  {
+   "type": "constructor",
+   "inputs": [
+    {
+     "name": "_settlementSource",
+     "type": "address",
+     "internalType": "address"
+    }
+   ],
+   "stateMutability": "nonpayable"
+  },
+  {
+   "type": "function",
+   "name": "FAILURE_DELTA",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "",
+     "type": "int256",
+     "internalType": "int256"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "SCORE_MAX",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "",
+     "type": "int256",
+     "internalType": "int256"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "SCORE_MIN",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "",
+     "type": "int256",
+     "internalType": "int256"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "SUCCESS_DELTA",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "",
+     "type": "int256",
+     "internalType": "int256"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "attestationCount",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "",
+     "type": "uint256",
+     "internalType": "uint256"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "attestationKey",
+   "inputs": [
+    {
+     "name": "taskId",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    },
+    {
+     "name": "sigilCommitment",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    }
+   ],
+   "stateMutability": "pure"
+  },
+  {
+   "type": "function",
+   "name": "attestationSeen",
+   "inputs": [
+    {
+     "name": "",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "",
+     "type": "bool",
+     "internalType": "bool"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "attestations",
+   "inputs": [
+    {
+     "name": "",
+     "type": "uint256",
+     "internalType": "uint256"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "agent",
+     "type": "address",
+     "internalType": "address"
+    },
+    {
+     "name": "taskId",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    },
+    {
+     "name": "sigilCommitment",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    },
+    {
+     "name": "outcome",
+     "type": "uint8",
+     "internalType": "enum SincorValidationReputationOracle.Outcome"
+    },
+    {
+     "name": "timestamp",
+     "type": "uint256",
+     "internalType": "uint256"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "owner",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "",
+     "type": "address",
+     "internalType": "address"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "recordValidation",
+   "inputs": [
+    {
+     "name": "agent",
+     "type": "address",
+     "internalType": "address"
+    },
+    {
+     "name": "taskId",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    },
+    {
+     "name": "sigilCommitment",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    },
+    {
+     "name": "outcome",
+     "type": "uint8",
+     "internalType": "enum SincorValidationReputationOracle.Outcome"
+    }
+   ],
+   "outputs": [],
+   "stateMutability": "nonpayable"
+  },
+  {
+   "type": "function",
+   "name": "recordVerifiedSettlement",
+   "inputs": [
+    {
+     "name": "agent",
+     "type": "address",
+     "internalType": "address"
+    },
+    {
+     "name": "taskId",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    },
+    {
+     "name": "sigilCommitment",
+     "type": "bytes32",
+     "internalType": "bytes32"
+    },
+    {
+     "name": "outcome",
+     "type": "uint8",
+     "internalType": "enum SincorValidationReputationOracle.Outcome"
+    }
+   ],
+   "outputs": [],
+   "stateMutability": "nonpayable"
+  },
+  {
+   "type": "function",
+   "name": "reputationOf",
+   "inputs": [
+    {
+     "name": "agent",
+     "type": "address",
+     "internalType": "address"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "score",
+     "type": "int256",
+     "internalType": "int256"
+    },
+    {
+     "name": "successes",
+     "type": "uint256",
+     "internalType": "uint256"
+    },
+    {
+     "name": "failures",
+     "type": "uint256",
+     "internalType": "uint256"
+    },
+    {
+     "name": "total",
+     "type": "uint256",
+     "internalType": "uint256"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "setSettlementSource",
+   "inputs": [
+    {
+     "name": "source",
+     "type": "address",
+     "internalType": "address"
+    }
+   ],
+   "outputs": [],
+   "stateMutability": "nonpayable"
+  },
+  {
+   "type": "function",
+   "name": "settlementSource",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "",
+     "type": "address",
+     "internalType": "address"
+    }
+   ],
+   "stateMutability": "view"
+  },
+  {
+   "type": "function",
+   "name": "transferOwnership",
+   "inputs": [
+    {
+     "name": "newOwner",
+     "type": "address",
+     "internalType": "address"
+    }
+   ],
+   "outputs": [],
+   "stateMutability": "nonpayable"
+  },
+  {
+   "type": "event",
+   "name": "OwnershipTransferred",
+   "inputs": [
+    {
+     "name": "newOwner",
+     "type": "address",
+     "indexed": true,
+     "internalType": "address"
+    }
+   ],
+   "anonymous": false
+  },
+  {
+   "type": "event",
+   "name": "SettlementSourceSet",
+   "inputs": [
+    {
+     "name": "source",
+     "type": "address",
+     "indexed": true,
+     "internalType": "address"
+    }
+   ],
+   "anonymous": false
+  },
+  {
+   "type": "event",
+   "name": "ValidationRecorded",
+   "inputs": [
+    {
+     "name": "agent",
+     "type": "address",
+     "indexed": true,
+     "internalType": "address"
+    },
+    {
+     "name": "taskId",
+     "type": "bytes32",
+     "indexed": true,
+     "internalType": "bytes32"
+    },
+    {
+     "name": "sigilCommitment",
+     "type": "bytes32",
+     "indexed": false,
+     "internalType": "bytes32"
+    },
+    {
+     "name": "outcome",
+     "type": "uint8",
+     "indexed": false,
+     "internalType": "enum SincorValidationReputationOracle.Outcome"
+    },
+    {
+     "name": "newScore",
+     "type": "int256",
+     "indexed": false,
+     "internalType": "int256"
+    }
+   ],
+   "anonymous": false
+  },
+  {
+   "type": "error",
+   "name": "NotAuthorized",
+   "inputs": []
+  },
+  {
+   "type": "error",
+   "name": "NotOwner",
+   "inputs": []
+  },
+  {
+   "type": "error",
+   "name": "ReplayBlocked",
+   "inputs": []
+  },
+  {
+   "type": "error",
+   "name": "SettlementNotVerified",
+   "inputs": []
+  },
+  {
+   "type": "error",
+   "name": "ZeroAgent",
+   "inputs": []
+  },
+  {
+   "type": "error",
+   "name": "ZeroSigil",
+   "inputs": []
+  },
+  {
+   "type": "error",
+   "name": "ZeroTaskId",
+   "inputs": []
+  }
+ ],
+ "bytecode": {
+  "object": "0x60803460a957601f61099e38819003918201601f19168301916001600160401b0383118484101760ad5780849260209460405283398101031260a957516001600160a01b0381169081900360a9575f80546001600160a01b031990811633179091556001805490911682179055806080575b6040516108dc90816100c28239f35b7f8cc70f683caba86e703d730fc916df79ae36d64f09d99f74f651d07260626c3c5f80a25f6071565b5f80fd5b634e487b7160e01b5f52604160045260245ffdfe60806040526004361015610011575f80fd5b5f3560e01c806301daf26b146104c1578063043219eb1461049857806316032774146104295780631e50ee5f1461040d578063345fa325146103c9578063638ed51b1461039a5780636e18003c1461037e5780638da5cb5b14610357578063a123ba9a1461032f578063a15b932114610312578063a85dbaf61461021e578063db89c044146101ac578063f1c6865214610191578063f2fde38b146100de5763fd25ef19146100be575f80fd5b346100da575f3660031901126100da5760206040516063198152f35b5f80fd5b346100da5760203660031901126100da576100f7610583565b5f54906001600160a01b0382163303610182576001600160a01b0316908115610150576001600160a01b03191681175f9081557f04dba622d284ed0014ee4b9a6a68386be1a4c08a4913ae272de89199cc6861639080a2005b60405162461bcd60e51b815260206004820152600a6024820152693d32b9379037bbb732b960b11b6044820152606490fd5b6330cd747160e01b5f5260045ffd5b346100da575f3660031901126100da576020604051600a8152f35b346100da5760203660031901126100da576001600160a01b036101cd610583565b165f52600460205260405f208054600260018301549201548083019081841161020a57608093604051938452602084015260408301526060820152f35b634e487b7160e01b5f52601160045260245ffd5b346100da5761022c36610599565b9160018060a01b035f5416331415806102fd575b6102ee576001546001600160a01b031680156102995760206044916040519283809263177fcc2560e11b82528660048301528760248301525afa9081156102e3575f916102a8575b50156102995761029793610672565b005b63c027183760e01b5f5260045ffd5b90506020813d6020116102db575b816102c3602093836105d0565b810103126100da575180151581036100da5785610288565b3d91506102b6565b6040513d5f823e3d90fd5b63ea8e4eb560e01b5f5260045ffd5b506001546001600160a01b0316331415610240565b346100da575f3660031901126100da576020600254604051908152f35b346100da575f3660031901126100da576001546040516001600160a01b039091168152602090f35b346100da575f3660031901126100da575f546040516001600160a01b039091168152602090f35b346100da575f3660031901126100da5760206040516009198152f35b346100da5760203660031901126100da576004355f526003602052602060ff60405f2054166040519015158152f35b346100da576103d736610599565b9160018060a01b035f5416331415806103f8575b6102ee5761029793610672565b506001546001600160a01b03163314156103eb565b346100da575f3660031901126100da5760206040516103e88152f35b346100da5760203660031901126100da57610442610583565b5f546001600160a01b0316330361018257600180546001600160a01b0319166001600160a01b039290921691821790557f8cc70f683caba86e703d730fc916df79ae36d64f09d99f74f651d07260626c3c5f80a2005b346100da5760403660031901126100da5760206104b9602435600435610606565b604051908152f35b346100da5760203660031901126100da576004356002548110156100da576104ea60a091610532565b50600180831b038154169061052b6001820154916002810154600460ff60038401541692015493604051958652602086015260408501526060840190610562565b6080820152f35b60025481101561054e5760025f52600560205f20910201905f90565b634e487b7160e01b5f52603260045260245ffd5b90600282101561056f5752565b634e487b7160e01b5f52602160045260245ffd5b600435906001600160a01b03821682036100da57565b60809060031901126100da576004356001600160a01b03811681036100da5790602435906044359060643560028110156100da5790565b90601f8019910116810190811067ffffffffffffffff8211176105f257604052565b634e487b7160e01b5f52604160045260245ffd5b9060405190602082019283526040820152604081526106266060826105d0565b51902090565b5f19811461020a5760010190565b60091980820192915f1380159184129182169115161761020a57565b90600a8201915f600a8412911290801582169115161761020a57565b90926001600160a01b039091169182156108975783156108885780156108795761069c8185610606565b805f52600360205260ff60405f20541661086a575f52600360205260405f20600160ff198254161790556040519060a0820182811067ffffffffffffffff8211176105f257604052838252602082019285845260408301928284526060810193600283101561056f578285526080820195428752600254680100000000000000008110156105f2578060016107349201600255610532565b9390936108575760018060a01b039051166bffffffffffffffffffffffff60a01b845416178355516001830155516002820155600381019351600281101561056f577fc9b5eb310833de48a24308c5f7d648aa10dcf7ebb1bd559b73413ad08c3a20389560609560049260ff8019835416911617905551910155845f52600460205261080360405f2082155f1461081957600181016107d3815461062c565b905580546103e86107e382610656565b131561080b57506103e85b81555b54916040519384526020840190610562565b6040820152a3565b61081490610656565b6107ee565b60028101610827815461062c565b905580546063196108378261063a565b121561084957506063195b81556107f1565b6108529061063a565b610842565b634e487b7160e01b5f525f60045260245ffd5b6307fda35560e31b5f5260045ffd5b633066eba160e11b5f5260045ffd5b6312f1fdaf60e01b5f5260045ffd5b6392077bad60e01b5f5260045ffdfea26469706673582212203245eeb8e1454db1dbc3d3fc9e205254ae7bdbeac1646191b459d1cc495aefc064736f6c634300081e0033"
+ }
+}
