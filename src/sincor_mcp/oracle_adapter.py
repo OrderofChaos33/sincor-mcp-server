@@ -3,10 +3,12 @@
 HONESTY CONTRACT: the SincorValidationReputationOracle contract is NOT
 deployed on Base mainnet. Two read backends exist:
 
-- ``local-reference`` (default): the real compiled oracle bytecode from
-  the ERC-8004 worktree's Foundry artifacts, deployed on an in-process
-  eth-tester chain and seeded with clearly-labelled DEMO attestations.
-  Real contract logic, local chain, zero mainnet presence.
+- ``local-reference`` (default): the real compiled oracle bytecode
+  (from the ERC-8004 worktree's Foundry artifacts, or the trimmed copy
+  bundled in ``sincor_mcp/data/`` when no sibling checkout exists),
+  deployed on an in-process eth-tester chain and seeded with
+  clearly-labelled DEMO attestations. Real contract logic, local
+  chain, zero mainnet presence.
 - ``configured-rpc``: only when the operator sets SINCOR_ORACLE_RPC_URL
   + SINCOR_ORACLE_ADDRESS — read-only eth_calls against that instance.
 
@@ -16,12 +18,21 @@ from __future__ import annotations
 
 import json
 import threading
+from pathlib import Path
 
 from . import config
 from .errors import CapabilityError
 
 ZERO_ADDRESS = "0x" + "0" * 40
 DEMO_AGENT = "0x1111111111111111111111111111111111111111"
+
+# The compiled oracle artifact (abi + creation bytecode, trimmed from
+# the ERC-8004 worktree's Foundry output) bundled with the package, so
+# the local-reference backend also works in a standalone checkout with
+# no sibling worktree — e.g. the hosted Streamable HTTP deployment.
+# An explicitly readable SINCOR_ORACLE_ARTIFACT still wins.
+BUNDLED_ARTIFACT = (Path(__file__).resolve().parent / "data"
+                    / "SincorValidationReputationOracle.json")
 
 _lock = threading.Lock()
 _oracle = None
@@ -31,10 +42,14 @@ def _load_artifact() -> dict:
     try:
         with open(config.ORACLE_ARTIFACT) as fh:
             return json.load(fh)
-    except OSError as exc:
+    except OSError as configured_err:
+        if BUNDLED_ARTIFACT.is_file():
+            with open(BUNDLED_ARTIFACT) as fh:
+                return json.load(fh)
         raise CapabilityError(
             "unavailable",
-            f"oracle artifact not readable at {config.ORACLE_ARTIFACT}: {exc}")
+            f"oracle artifact not readable at {config.ORACLE_ARTIFACT}: "
+            f"{configured_err}")
 
 
 class _LocalReferenceOracle:

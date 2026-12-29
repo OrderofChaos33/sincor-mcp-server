@@ -19,6 +19,13 @@ PRICE_MONITORS_PATH = Path(_env(
 PRICE_MONITORS_DB = Path(_env(
     "SINCOR_PRICE_MONITORS_DB", str(PRICE_MONITORS_PATH / "state" / "price_monitors.db")))
 ETH_USD_KEY = "base:eth_usd"
+# Optional remote feed backend: full URL of a deployed sincor-mcp-gateway
+# price route (e.g. "https://gateway.example.com/v1/price/eth-usd").
+# Used ONLY when the local monitors store is unavailable — the hosted
+# MCP service can then read the feed from a gateway co-located with the
+# monitors instead of a local file. Operator-configured, never
+# caller-supplied (see DESIGN-CONSTRAINTS DC-3).
+FEED_API_URL = _env("SINCOR_FEED_API_URL", "")
 
 # --- capability 2: solver quoting engine -------------------------------
 SOLVER_SRC = Path(_env(
@@ -53,3 +60,48 @@ STATE_DIR = Path(_env(
 
 GATEWAY_HOST = _env("SINCOR_GATEWAY_HOST", "127.0.0.1")
 GATEWAY_PORT = int(_env("SINCOR_GATEWAY_PORT", "8402"))
+
+# --- MCP Streamable HTTP transport (server_http.py) ----------------------
+# Opt-in via SINCOR_MCP_TRANSPORT=streamable-http; stdio stays the
+# default. The allowlists implement DESIGN-CONSTRAINTS DC-4: only listed
+# origins get CORS answers, any other Origin is refused (403) by the
+# SDK's transport-security middleware — never widen these to "*".
+HTTP_HOST = _env("SINCOR_HTTP_HOST", "127.0.0.1")
+HTTP_PORT = int(_env("SINCOR_HTTP_PORT", "8403"))
+HTTP_PATH = _env("SINCOR_HTTP_PATH", "/mcp")
+
+
+def _csv(name: str, default: str) -> list:
+    return [v.strip() for v in _env(name, default).split(",") if v.strip()]
+
+
+# Browser origins allowed to call the endpoint (MCP Inspector defaults
+# + local dev). Deployed instances add their inspector/registry origins.
+HTTP_ALLOWED_ORIGINS = _csv(
+    "SINCOR_HTTP_ALLOWED_ORIGINS",
+    "http://localhost:6274,http://127.0.0.1:6274,"
+    "http://localhost:3000,http://127.0.0.1:3000")
+# Hosts the endpoint may be addressed by (DNS-rebinding protection).
+# Deployed instances MUST add their public host here.
+HTTP_ALLOWED_HOSTS = _csv(
+    "SINCOR_HTTP_ALLOWED_HOSTS", "127.0.0.1:*,localhost:*,[::1]:*")
+
+# --- HTTP request guards (CVE-2026-160880 defense-in-depth) --------------
+# The TS SDK fix (1.30.1 / 2.1.0) bounds the Streamable HTTP POST body
+# and the JSON-RPC batch length BEFORE parsing. This Python stack gets
+# the same explicit bounds in server_http.py's guard middleware: an
+# oversized declared or streamed body is refused 413, a batch array
+# longer than the cap is refused 400, and the body read itself runs
+# under a deadline (408) so a slow drip cannot pin the parser either.
+HTTP_MAX_BODY_BYTES = int(_env("SINCOR_HTTP_MAX_BODY_BYTES",
+                               str(1024 * 1024)))          # 1 MiB
+HTTP_MAX_BATCH_ITEMS = int(_env("SINCOR_HTTP_MAX_BATCH_ITEMS", "20"))
+HTTP_BODY_READ_TIMEOUT_S = float(_env("SINCOR_HTTP_BODY_READ_TIMEOUT_S",
+                                      "30"))
+# The stdlib x402 gateway (gateway.py) reads POST bodies by the
+# client-declared Content-Length; cap it the same way (413) and bound
+# the socket read so a stalled body cannot hold a handler thread.
+GATEWAY_MAX_BODY_BYTES = int(_env("SINCOR_GATEWAY_MAX_BODY_BYTES",
+                                  str(1024 * 1024)))       # 1 MiB
+GATEWAY_REQUEST_TIMEOUT_S = float(_env("SINCOR_GATEWAY_REQUEST_TIMEOUT_S",
+                                       "30"))
